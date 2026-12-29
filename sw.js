@@ -1,5 +1,5 @@
 /* 植保研习室 PWA Service Worker — 离线秒开 + 自动检测新版 + 目录图片按需持久缓存 */
-const CORE_CACHE = 'zhibao-core-3.3-9df25a1a';
+const CORE_CACHE = 'zhibao-core-3.4-b3a80362';
 const CAT_CACHE = 'zhibao-catalog-2024';
 const CORE_ASSETS = [
   './',
