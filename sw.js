@@ -1,7 +1,8 @@
-/* 植保研习室 PWA Service Worker — 离线秒开 + 自动检测新版 + 目录图片与锁屏 MP3 音频持久缓存（支持 iOS 206 Range） */
-const CORE_CACHE = 'zhibao-core-3.5.1-d8406780';
+/* 植保研习室 PWA Service Worker — 离线秒开 + 自动检测新版 + 持久分期 MP3 缓存（支持 iOS 206 Range） */
+const CORE_CACHE = 'zhibao-core-3.6-22bd2e02';
 const CAT_CACHE = 'zhibao-catalog-2024';
-const AUDIO_CACHE = 'zhibao-audio-12f5c39f';
+// 使用固定音频缓存名：每期 MP3 文件名带日期唯一不可变，新增新期绝不误清老期离线缓存，由用户在界面自由增删！
+const AUDIO_CACHE = 'zhibao-audio-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -38,20 +39,16 @@ self.addEventListener('message', event => {
   }
 });
 
-// 兼容 iOS Safari <audio> 的 Range: bytes=start-end 分片请求，确保断网锁屏也能正常播放与循环
+// 兼容 iOS Safari <audio> 的 Range: bytes=start-end 分片请求，确保断网锁屏也能正常播放、循环与切期
 async function serveAudioWithRange(req, url) {
   const cache = await caches.open(AUDIO_CACHE);
   const cacheKey = new Request(url.origin + url.pathname);
   const hit = await cache.match(cacheKey);
   const rangeHeader = req.headers.get('range');
 
+  // 未被用户手动离线缓存的 MP3：直接走网络流式播放，不偷偷占手机空间
   if (!hit) {
-    // 尚未离线缓存：直接走网络（GitHub Pages 原生支持 206 Range）
-    const netRes = await fetch(req);
-    if (!rangeHeader && netRes && netRes.status === 200) {
-      cache.put(cacheKey, netRes.clone());
-    }
-    return netRes;
+    return fetch(req);
   }
 
   if (!rangeHeader) return hit;
@@ -64,7 +61,6 @@ async function serveAudioWithRange(req, url) {
   let start = m[1] ? parseInt(m[1], 10) : 0;
   let end = m[2] ? Math.min(parseInt(m[2], 10), total - 1) : total - 1;
   if (!m[1] && m[2]) {
-    // suffix-byte-range-spec: bytes=-500
     const suffix = parseInt(m[2], 10);
     start = Math.max(0, total - suffix);
     end = total - 1;
@@ -96,13 +92,13 @@ self.addEventListener('fetch', event => {
   // 跨域请求（如 GitHub API 同步）直接走网络，绝不缓存
   if (url.origin !== self.location.origin) return;
 
-  // 锁屏 MP3 随身电台：命中离线缓存则用标准 206 Range 响应，未缓存则直连流式播放
+  // 锁屏分期 MP3 音频：命中本地缓存则用标准 206 Range 响应，未缓存则直连流式播放
   if (url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3')) {
     event.respondWith(serveAudioWithRange(req, url));
     return;
   }
 
-  // 公司目录扫描图：优先本地持久缓存，未命中再拉取并缓存（更新代码时不重复下载）
+  // 公司目录扫描图：优先本地持久缓存，未命中再拉取并缓存
   if (url.pathname.includes('/catalog/')) {
     event.respondWith(
       caches.open(CAT_CACHE).then(cache =>
@@ -115,7 +111,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // 核心页面与资源：优先缓存秒开（支持完全断网），发现新版由前台提示后平滑切换
+  // 核心页面与资源：优先缓存秒开（支持完全断网）
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => {
       if (hit) return hit;
