@@ -1,7 +1,7 @@
 /* 植保研习室 PWA Service Worker — 离线秒开 + 自动检测新版 + 目录图片与锁屏 MP3 音频持久缓存（支持 iOS 206 Range） */
-const CORE_CACHE = 'zhibao-core-3.5-144e0418';
+const CORE_CACHE = 'zhibao-core-3.5.1-d8406780';
 const CAT_CACHE = 'zhibao-catalog-2024';
-const AUDIO_CACHE = 'zhibao-audio-7b1913a6';
+const AUDIO_CACHE = 'zhibao-audio-12f5c39f';
 const CORE_ASSETS = [
   './',
   './index.html',
