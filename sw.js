@@ -1,5 +1,5 @@
 /* 植保研习室 PWA Service Worker — 离线秒开 + 自动检测新版 + 持久分期 MP3 缓存（支持 iOS 206 Range） */
-const CORE_CACHE = 'zhibao-core-3.6-22bd2e02';
+const CORE_CACHE = 'zhibao-core-3.7-cf2eabe5';
 const CAT_CACHE = 'zhibao-catalog-2024';
 // 使用固定音频缓存名：每期 MP3 文件名带日期唯一不可变，新增新期绝不误清老期离线缓存，由用户在界面自由增删！
 const AUDIO_CACHE = 'zhibao-audio-v1';
